@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certificado de Gastos — Medical Shields, C.A.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: '#0f2942',
+            medblue: '#0284c7',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Estilos base de pantalla */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #eef2f6;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hoja tamaño Carta en pantalla */
+    .letter-sheet {
+      width: 100%;
+      max-width: 8.5in;
+      min-height: 11in;
+      background: #ffffff;
+      box-shadow: 0 12px 35px -5px rgba(15, 41, 66, 0.12), 0 4px 12px -2px rgba(15, 41, 66, 0.06);
+    }
+
+    /* Inputs limpios tipo documento */
+    .doc-input {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.375rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .doc-input:hover {
+      border-color: #94a3b8;
+    }
+    .doc-input:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    /* Ocultar flechas de inputs numéricos para estética limpia */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Lienzo de firma */
+    .signature-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+      width: 100%;
+      height: 86px;
+    }
+
+    /* Estilos específicos para Impresión / Exportación a PDF (1 página Carta) */
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0.35in 0.45in;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .letter-sheet {
+        max-width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      /* Limpiar bordes de inputs y placeholders vacíos al imprimir */
+      .doc-input {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+
+      .doc-input-underline {
+        border-bottom: 1px solid #cbd5e1 !important;
+        border-radius: 0 !important;
+      }
+
+      input::placeholder {
+        color: transparent !important;
+      }
+
+      /* Ajustes compactos para garantizar 1 sola hoja */
+      .print-compact-header {
+        padding-bottom: 0.55rem !important;
+        margin-bottom: 0.65rem !important;
+      }
+      .print-compact-section {
+        margin-bottom: 0.6rem !important;
+      }
+      .print-compact-table td,
+      .print-compact-table th {
+        padding-top: 0.24rem !important;
+        padding-bottom: 0.24rem !important;
+      }
+      .signature-box {
+        border-color: transparent !important;
+        background-color: transparent !important;
+      }
+      .signature-canvas {
+        height: 70px !important;
+      }
+      .avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra de Herramientas Superior (Visible en pantalla, oculta al imprimir) -->
+  <header class="no-print sticky top-0 z-30 bg-navy text-white shadow-md border-b border-slate-700">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identificador rápido -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-medblue/20 border border-medblue/40 flex items-center justify-center text-sky-300">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3.5 9.2-7 10-3.5-.8-7-5-7-10V6l7-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v6M9 11h6" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-sky-300 leading-none">Documento Interactivo</p>
+          <p class="text-sm font-bold text-white leading-tight">Certificado de Gastos</p>
+        </div>
+      </div>
+
+      <!-- Controles de configuración -->
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Selector de Moneda -->
+        <div class="flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+          <label for="currencySelect" class="text-xs font-medium text-slate-300">Moneda:</label>
+          <select id="currencySelect" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+            <option value="$" class="text-slate-900">USD ($)</option>
+            <option value="Bs." class="text-slate-900">Bolívares (Bs.)</option>
+          </select>
+        </div>
+
+        <!-- Tarifa por Km -->
+        <div class="flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+          <label for="kmRateInput" class="text-xs font-medium text-slate-300 whitespace-nowrap">Tarifa/Km:</label>
+          <div class="flex items-center gap-1">
+            <span class="currency-symbol text-xs font-semibold text-sky-300">$</span>
+            <input
+              id="kmRateInput"
+              type="number"
+              step="0.01"
+              min="0"
+              value="0.30"
+              class="w-16 bg-slate-900/70 text-white text-xs font-semibold px-1.5 py-0.5 rounded border border-slate-600 focus:border-medblue focus:outline-none text-right"
+            />
+          </div>
+        </div>
+
+        <!-- Botón Limpiar -->
+        <button
+          id="btnResetModal"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-100 transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Limpiar
+        </button>
+
+        <!-- Botón Imprimir / PDF -->
+        <button
+          id="btnPrint"
+          type="button"
+          class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-medblue hover:bg-sky-500 text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Imprimir / Guardar PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal de la Hoja Carta -->
+  <main class="print-wrapper flex-1 py-6 px-3 sm:px-6 flex justify-center items-start">
+    <article class="letter-sheet rounded-xl p-5 sm:p-8 md:p-10 border border-slate-200">
+
+      <!-- 1. ENCABEZADO DEL DOCUMENTO -->
+      <div class="print-compact-header border-b-2 border-navy pb-4 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <!-- Logo y Razón Social -->
+        <div class="flex items-center gap-3.5">
+          <!-- Emblema SVG minimalista de escudo médico -->
+          <div class="w-12 h-12 rounded-xl bg-navy flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5L19.5 5.8V11.2C19.5 16.3 16.3 20.6 12 21.8C7.7 20.6 4.5 16.3 4.5 11.2V5.8L12 2.5Z" stroke="#38bdf8" stroke-width="1.8" fill="rgba(2, 132, 199, 0.25)"/>
+              <path d="M12 7.5V14.5M8.5 11H15.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-navy leading-tight">
+              MEDICAL SHIELDS, C.A.
+            </h1>
+            <div class="flex items-center gap-1.5 mt-0.5 text-xs text-slate-600">
+              <span class="font-semibold text-slate-700">N° RIF:</span>
+              <input
+                id="rifInput"
+                type="text"
+                placeholder="J-00000000-0"
+                class="doc-input px-1.5 py-0.5 text-xs font-medium text-slate-800 w-32"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Título y Correlativo -->
+        <div class="sm:text-right flex flex-col sm:items-end justify-center">
+          <span class="inline-block px-3 py-1 rounded-md bg-navy text-white text-xs sm:text-sm font-bold tracking-wider uppercase">
+            CERTIFICADO DE GASTOS
+          </span>
+          <div class="flex items-center gap-1.5 mt-1.5 text-xs text-slate-600">
+            <span class="font-semibold text-slate-700">N° Control:</span>
+            <input
+              id="controlInput"
+              type="text"
+              placeholder="CG-2026-001"
+              class="doc-input px-1.5 py-0.5 text-xs font-semibold text-navy sm:text-right w-32"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. DATOS GENERALES -->
+      <section class="print-compact-section mb-5">
+        <div class="flex items-center gap-2 mb-2.5">
+          <div class="w-1 h-4 bg-medblue rounded-full"></div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-navy">Datos Generales</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5 bg-slate-50/70 p-3.5 rounded-lg border border-slate-200/80">
+          <div>
+            <label for="empName" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-0.5">
+              Nombre completo
+            </label>
+            <input
+              id="empName"
+              type="text"
+              placeholder="Ej. María Fernanda González"
+              class="doc-input doc-input-underline w-full px-2.5 py-1.5 text-xs font-medium text-slate-800"
+            />
+          </div>
+
+          <div>
+            <label for="empId" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-0.5">
+              Cédula de Identidad (C.I.)
+            </label>
+            <input
+              id="empId"
+              type="text"
+              placeholder="Ej. V-18.456.789"
+              class="doc-input doc-input-underline w-full px-2.5 py-1.5 text-xs font-medium text-slate-800"
+            />
+          </div>
+
+          <div>
+            <label for="empRole" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-0.5">
+              Cargo / Departamento
+            </label>
+            <input
+              id="empRole"
+              type="text"
+              placeholder="Ej. Especialista Comercial / Ventas"
+              class="doc-input doc-input-underline w-full px-2.5 py-1.5 text-xs font-medium text-slate-800"
+            />
+          </div>
+
+          <div>
+            <label for="docDate" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-0.5">
+              Fecha
+            </label>
+            <input
+              id="docDate"
+              type="date"
+              class="doc-input doc-input-underline w-full px-2.5 py-1.5 text-xs font-medium text-slate-800"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="empReason" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-0.5">
+              Motivo / Destino o Gestión realizada
+            </label>
+            <input
+              id="empReason"
+              type="text"
+              placeholder="Ej. Visita técnica a clientes institucionales en Valencia / Entrega de muestras médicas"
+              class="doc-input doc-input-underline w-full px-2.5 py-1.5 text-xs font-medium text-slate-800"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TABLA INTERACTIVA DE RELACIÓN DE GASTOS -->
+      <section class="print-compact-section mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-1 h-4 bg-medblue rounded-full"></div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-navy">Relación de Gastos Incurridos</h2>
+          </div>
+          <button
+            id="btnAddOther"
+            type="button"
+            class="no-print text-[11px] font-semibold text-medblue hover:text-navy bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-md transition flex items-center gap-1 cursor-pointer"
+          >
+            <span>+ Agregar otro gasto</span>
+          </button>
+        </div>
+
+        <div class="overflow-hidden rounded-lg border border-slate-200">
+          <table class="w-full text-left border-collapse print-compact-table">
+            <thead>
+              <tr class="bg-navy text-white text-[11px] uppercase tracking-wider">
+                <th class="py-2 px-3.5 font-semibold">Descripción</th>
+                <th class="py-2 px-3.5 font-semibold text-right w-40 sm:w-48">
+                  Monto (<span class="currency-symbol">$</span>)
+                </th>
+              </tr>
+            </thead>
+            <tbody id="expensesBody" class="divide-y divide-slate-200 text-xs">
+              <!-- Renglones fijos -->
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-1.5 px-3.5 font-medium text-slate-700">Combustible</td>
+                <td class="py-1.5 px-3.5">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <span class="currency-symbol text-slate-400 font-medium">$</span>
+                    <input type="number" step="0.01" min="0" placeholder="0.00" class="expense-amount doc-input w-28 sm:w-32 px-2 py-1 text-right font-medium text-slate-800" />
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-1.5 px-3.5 font-medium text-slate-700">Desayuno</td>
+                <td class="py-1.5 px-3.5">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <span class="currency-symbol text-slate-400 font-medium">$</span>
+                    <input type="number" step="0.01" min="0" placeholder="0.00" class="expense-amount doc-input w-28 sm:w-32 px-2 py-1 text-right font-medium text-slate-800" />
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-1.5 px-3.5 font-medium text-slate-700">Almuerzo</td>
+                <td class="py-1.5 px-3.5">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <span class="currency-symbol text-slate-400 font-medium">$</span>
+                    <input type="number" step="0.01" min="0" placeholder="0.00" class="expense-amount doc-input w-28 sm:w-32 px-2 py-1 text-right font-medium text-slate-800" />
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-1.5 px-3.5 font-medium text-slate-700">Cena</td>
+                <td class="py-1.5 px-3.5">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <span class="currency-symbol text-slate-400 font-medium">$</span>
+                    <input type="number" step="0.01" min="0" placeholder="0.00" class="expense-amount doc-input w-28 sm:w-32 px-2 py-1 text-right font-medium text-slate-800" />
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-1.5 px-3.5 font-medium text-slate-700">Peaje</td>
+                <td class="py-1.5 px-3.5">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <span class="currency-symbol text-slate-400 font-medium">$</span>
+                    <input type="number" step="0.01" min="0" placeholder="0.00" class="expense-amount doc-input w-28 sm:w-32 px-2 py-1 text-right font-medium text-slate-800" />
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-1.5 px-3.5 font-medium text-slate-700">Estacionamiento</td>
+                <td class="py-1.5 px-3.5">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <span class="currency-symbol text-slate-400 font-medium">$</span>
+                    <input type="number" step="0.01" min="0" placeholder="0.00" class="expense-amount doc-input w-28 sm:w-32 px-2 py-1 text-right font-medium text-slate-800" />
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Renglón Otros inicial -->
+              <tr id="otherRowAnchor" class="hover:bg-slate-50/70">
+                <td class="py-1.5 px-3.5">
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+                    <span class="font-medium text-slate-700 shrink-0">Otros:</span>
+                    <input
+                      type="text"
+                      placeholder="Especifique el concepto del gasto..."
+                      class="doc-input w-full px-2 py-1 text-xs text-slate-700"
+                    />
+                  </div>
+                </td>
+                <td class="py-1.5 px-3.5">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <span class="currency-symbol text-slate-400 font-medium">$</span>
+                    <input type="number" step="0.01" min="0" placeholder="0.00" class="expense-amount doc-input w-28 sm:w-32 px-2 py-1 text-right font-medium text-slate-800" />
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Renglón Kilometraje recorrido -->
+              <tr id="kmRow" class="bg-sky-50/40">
+                <td class="py-1.5 px-3.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-medium text-slate-700">Kilometraje recorrido*</span>
+                    <div class="flex items-center gap-1.5">
+                      <input
+                        id="kmInput"
+                        type="number"
+                        step="1"
+                        min="0"
+                        placeholder="0"
+                        class="doc-input w-20 px-2 py-1 text-right text-xs font-semibold text-navy"
+                      />
+                      <span class="text-[11px] text-slate-500 font-medium">
+                        Km <span class="text-slate-400">(<span class="currency-symbol">$</span><span id="kmRateDisplay">0.30</span>/Km)</span>
+                      </span>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-1.5 px-3.5">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <span class="currency-symbol text-slate-500 font-semibold">$</span>
+                    <span id="kmTotalDisplay" class="w-28 sm:w-32 px-2 py-1 text-right font-semibold text-navy">0.00</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-slate-100 border-t-2 border-navy">
+                <td class="py-2.5 px-3.5 font-extrabold text-xs sm:text-sm uppercase tracking-wide text-navy">
+                  Total General
+                </td>
+                <td class="py-2.5 px-3.5 text-right">
+                  <span class="inline-flex items-center gap-1.5 text-sm sm:text-base font-extrabold text-navy">
+                    <span class="currency-symbol">$</span>
+                    <span id="grandTotal">0.00</span>
+                  </span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <p class="mt-1.5 text-[10.5px] italic text-slate-500 leading-snug">
+          *Sólo para traslados o asignaciones laborales efectuadas utilizando un vehículo personal (sujeto a la tarifa de reembolso por kilómetro autorizada por la empresa).
+        </p>
+      </section>
+
+      <!-- 4. CLÁUSULA DE DECLARACIÓN Y CERTIFICACIÓN -->
+      <section class="print-compact-section mb-5 avoid-break">
+        <div class="flex items-center gap-2 mb-1.5">
+          <div class="w-1 h-4 bg-medblue rounded-full"></div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-navy">Declaración y Certificación</h2>
+        </div>
+        <p class="text-[11.5px] leading-relaxed text-slate-700 text-justify bg-slate-50/70 p-3 rounded-lg border border-slate-200/80">
+          Declaro y certifico que los gastos de alimentación, peajes, propinas, estacionamiento, combustible y demás conceptos relacionados en este documento han sido efectuados real y exclusivamente en el cumplimiento de mis funciones laborales y asignaciones comerciales encomendadas por <strong class="text-navy font-semibold">Medical Shields, C.A.</strong>, sociedad mercantil debidamente registrada en la República Bolivariana de Venezuela. Asimismo, manifiesto que los montos declarados son veraces y corresponden a gastos operativos menores que no cuentan con factura fiscal, adjuntando los soportes o comprobantes internos cuando aplique.
+        </p>
+      </section>
+
+      <!-- 5. SECCIÓN DE FIRMAS INTERACTIVAS -->
+      <section class="print-compact-section mb-4 avoid-break">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+          <!-- Columna 1: Firma del Colaborador -->
+          <div class="flex flex-col">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold uppercase tracking-wide text-navy">Firma del Colaborador</span>
+              <div class="no-print flex items-center gap-1.5">
+                <label class="text-[10.5px] font-semibold text-medblue hover:text-navy cursor-pointer px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 transition">
+                  Subir imagen
+                  <input type="file" accept="image/png,image/jpeg" class="hidden" id="uploadSigColab" />
+                </label>
+                <button type="button" id="clearSigColab" class="text-[10.5px] font-semibold text-slate-500 hover:text-red-600 px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 transition cursor-pointer">
+                  Limpiar
+                </button>
+              </div>
+            </div>
+
+            <div class="signature-box relative rounded-lg border border-dashed border-slate-300 bg-slate-50/60 overflow-hidden">
+              <canvas id="canvasColab" class="signature-canvas"></canvas>
+              <span id="hintColab" class="no-print pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] text-slate-400 select-none">
+                Firme aquí con el mouse o dedo
+              </span>
+            </div>
+
+            <div class="border-t border-navy/70 mt-1 pt-2 space-y-1.5">
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="font-semibold text-slate-600 w-14 shrink-0">Nombre:</span>
+                <input
+                  id="sigColabName"
+                  type="text"
+                  placeholder="Nombre del colaborador"
+                  class="doc-input w-full px-1.5 py-0.5 text-[11px] font-medium text-slate-800"
+                />
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="font-semibold text-slate-600 w-14 shrink-0">C.I.:</span>
+                <input
+                  id="sigColabId"
+                  type="text"
+                  placeholder="Cédula de Identidad"
+                  class="doc-input w-full px-1.5 py-0.5 text-[11px] font-medium text-slate-800"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna 2: Aprobado por (Gerencia / Administración) -->
+          <div class="flex flex-col">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold uppercase tracking-wide text-navy">Aprobado por (Gerencia / Adm.)</span>
+              <div class="no-print flex items-center gap-1.5">
+                <label class="text-[10.5px] font-semibold text-medblue hover:text-navy cursor-pointer px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 transition">
+                  Subir imagen
+                  <input type="file" accept="image/png,image/jpeg" class="hidden" id="uploadSigApprover" />
+                </label>
+                <button type="button" id="clearSigApprover" class="text-[10.5px] font-semibold text-slate-500 hover:text-red-600 px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 transition cursor-pointer">
+                  Limpiar
+                </button>
+              </div>
+            </div>
+
+            <div class="signature-box relative rounded-lg border border-dashed border-slate-300 bg-slate-50/60 overflow-hidden">
+              <canvas id="canvasApprover" class="signature-canvas"></canvas>
+              <span id="hintApprover" class="no-print pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] text-slate-400 select-none">
+                Firme aquí con el mouse o dedo
+              </span>
+            </div>
+
+            <div class="border-t border-navy/70 mt-1 pt-2 space-y-1.5">
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="font-semibold text-slate-600 w-14 shrink-0">Nombre:</span>
+                <input
+                  id="sigApproverName"
+                  type="text"
+                  placeholder="Nombre del aprobador"
+                  class="doc-input w-full px-1.5 py-0.5 text-[11px] font-medium text-slate-800"
+                />
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="font-semibold text-slate-600 w-14 shrink-0">Fecha:</span>
+                <input
+                  id="sigApproverDate"
+                  type="date"
+                  class="doc-input w-full px-1.5 py-0.5 text-[11px] font-medium text-slate-800"
+                />
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 6. NOTA DE ENVÍO ELECTRÓNICO -->
+      <footer class="avoid-break rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[10.5px] text-slate-600 leading-relaxed">
+        <strong class="text-navy font-semibold">Nota:</strong> Este certificado de gastos podrá ser enviado electrónicamente (en formato PDF) a la bandeja de entrada del Departamento de Administración y Contabilidad. Bastará con remitirlo desde su correo electrónico corporativo oficial de <strong class="text-navy font-medium">Medical Shields, C.A.</strong> para que el mismo sea recibido, revisado y procesado. La firma digital puede agregarse directamente en este documento antes de exportarlo.
+      </footer>
+
+    </article>
+  </main>
+
+  <!-- Modal de Confirmación para Limpiar Formulario (Sin usar confirm()) -->
+  <div id="resetModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-navy/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 border border-slate-200">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-navy">¿Limpiar formulario?</h3>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-5">
+        Se borrarán todos los datos ingresados, montos, filas adicionales de "Otros" y las firmas digitales dibujadas. Esta acción no se puede deshacer.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="btnCancelReset" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button id="btnConfirmReset" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 transition cursor-pointer">
+          Sí, limpiar todo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica Interactiva en JavaScript Puro -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. UTILIDADES Y REFERENCIAS DEL DOM
+      // =========================================================================
+      const currencySelect = document.getElementById('currencySelect');
+      const kmRateInput = document.getElementById('kmRateInput');
+      const kmRateDisplay = document.getElementById('kmRateDisplay');
+      const kmInput = document.getElementById('kmInput');
+      const kmTotalDisplay = document.getElementById('kmTotalDisplay');
+      const grandTotalEl = document.getElementById('grandTotal');
+      const expensesBody = document.getElementById('expensesBody');
+      const kmRow = document.getElementById('kmRow');
+      const btnAddOther = document.getElementById('btnAddOther');
+      const btnPrint = document.getElementById('btnPrint');
+
+      const docDate = document.getElementById('docDate');
+      const empName = document.getElementById('empName');
+      const empId = document.getElementById('empId');
+      const sigColabName = document.getElementById('sigColabName');
+      const sigColabId = document.getElementById('sigColabId');
+
+      const resetModal = document.getElementById('resetModal');
+      const btnResetModal = document.getElementById('btnResetModal');
+      const btnCancelReset = document.getElementById('btnCancelReset');
+      const btnConfirmReset = document.getElementById('btnConfirmReset');
+
+      // Formateador numérico (separador de miles y 2 decimales)
+      function formatMoney(value) {
+        const num = Number.isFinite(value) ? value : 0;
+        return num.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      }
+
+      // Inicializar fecha actual en formato YYYY-MM-DD
+      function setTodayDate() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        docDate.value = `${yyyy}-${mm}-${dd}`;
+      }
+
+      // =========================================================================
+      // 2. CÁLCULO DE MONEDA, KILOMETRAJE Y TOTAL GENERAL
+      // =========================================================================
+      function updateCurrencySymbols() {
+        const symbol = currencySelect.value;
+        document.querySelectorAll('.currency-symbol').forEach((el) => {
+          el.textContent = symbol;
+        });
+      }
+
+      function recalculateTotals() {
+        // Calcular kilometraje
+        const km = parseFloat(kmInput.value) || 0;
+        const rate = parseFloat(kmRateInput.value) || 0;
+        const kmAmount = km * rate;
+
+        kmRateDisplay.textContent = formatMoney(rate);
+        kmTotalDisplay.textContent = formatMoney(kmAmount);
+
+        // Sumar todos los renglones de montos
+        let sum = kmAmount;
+        document.querySelectorAll('.expense-amount').forEach((input) => {
+          const val = parseFloat(input.value);
+          if (!isNaN(val) && val > 0) {
+            sum += val;
+          }
+        });
+
+        grandTotalEl.textContent = formatMoney(sum);
+      }
+
+      // =========================================================================
+      // 3. FILAS DINÁMICAS DE "OTROS GASTOS"
+      // =========================================================================
+      function addOtherExpenseRow() {
+        const symbol = currencySelect.value;
+        const tr = document.createElement('tr');
+        tr.className = 'dynamic-other-row hover:bg-slate-50/70';
+
+        tr.innerHTML = `
+          <td class="py-1.5 px-3.5">
+            <div class="flex items-center gap-1.5">
+              <span class="font-medium text-slate-700 shrink-0">Otros:</span>
+              <input
+                type="text"
+                placeholder="Especifique el concepto..."
+                class="doc-input w-full px-2 py-1 text-xs text-slate-700"
+              />
+              <button
+                type="button"
+                title="Eliminar fila"
+                class="no-print btn-remove-row text-slate-400 hover:text-red-600 p-1 rounded transition cursor-pointer shrink-0"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </td>
+          <td class="py-1.5 px-3.5">
+            <div class="flex items-center justify-end gap-1.5">
+              <span class="currency-symbol text-slate-400 font-medium">${symbol}</span>
+              <input type="number" step="0.01" min="0" placeholder="0.00" class="expense-amount doc-input w-28 sm:w-32 px-2 py-1 text-right font-medium text-slate-800" />
+            </div>
+          </td>
+        `;
+
+        // Insertar justo antes de la fila de Kilometraje
+        expensesBody.insertBefore(tr, kmRow);
+
+        // Conectar eventos del nuevo input y botón eliminar
+        const amountInput = tr.querySelector('.expense-amount');
+        amountInput.addEventListener('input', recalculateTotals);
+
+        const removeBtn = tr.querySelector('.btn-remove-row');
+        removeBtn.addEventListener('click', () => {
+          tr.remove();
+          recalculateTotals();
+        });
+      }
+
+      // =========================================================================
+      // 4. AUTOCOMPLETADO DE FIRMA DEL COLABORADOR (CON EDICIÓN MANUAL)
+      // =========================================================================
+      let manualColabName = false;
+      let manualColabId = false;
+
+      sigColabName.addEventListener('input', () => {
+        manualColabName = sigColabName.value.trim().length > 0;
+      });
+      sigColabId.addEventListener('input', () => {
+        manualColabId = sigColabId.value.trim().length > 0;
+      });
+
+      empName.addEventListener('input', () => {
+        if (!manualColabName) {
+          sigColabName.value = empName.value;
+        }
+      });
+      empId.addEventListener('input', () => {
+        if (!manualColabId) {
+          sigColabId.value = empId.value;
+        }
+      });
+
+      // =========================================================================
+      // 5. CONTROLADOR DE LIENZO DE FIRMA DIGITAL (MOUSE, TÁCTIL E IMAGEN)
+      // =========================================================================
+      function createSignaturePad(canvasId, hintId, clearBtnId, uploadInputId) {
+        const canvas = document.getElementById(canvasId);
+        const hint = document.getElementById(hintId);
+        const clearBtn = document.getElementById(clearBtnId);
+        const uploadInput = document.getElementById(uploadInputId);
+        const ctx = canvas.getContext('2d');
+
+        let isDrawing = false;
+        let hasContent = false;
+
+        // Ajustar resolución interna para pantallas Retina / impresión nítida
+        function resizeCanvas(preserveDrawing = true) {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+
+          const dpr = Math.max(window.devicePixelRatio || 1, 2);
+          let snapshot = null;
+          if (preserveDrawing && hasContent) {
+            snapshot = canvas.toDataURL('image/png');
+          }
+
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#0f2942';
+          ctx.lineWidth = 2;
+
+          if (snapshot) {
+            const img = new Image();
+            img.onload = () => {
+              ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            };
+            img.src = snapshot;
+          }
+        }
+
+        function getPoint(e) {
+          const rect = canvas.getBoundingClientRect();
+          return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+          };
+        }
+
+        function startDraw(e) {
+          e.preventDefault();
+          isDrawing = true;
+          hasContent = true;
+          hint.classList.add('hidden');
+          const pt = getPoint(e);
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+          canvas.setPointerCapture(e.pointerId);
+        }
+
+        function draw(e) {
+          if (!isDrawing) return;
+          e.preventDefault();
+          const pt = getPoint(e);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        }
+
+        function endDraw(e) {
+          if (!isDrawing) return;
+          isDrawing = false;
+          ctx.closePath();
+          if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        }
+
+        function clear() {
+          const rect = canvas.getBoundingClientRect();
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          hasContent = false;
+          hint.classList.remove('hidden');
+          uploadInput.value = '';
+        }
+
+        // Cargar imagen PNG/JPG en el canvas manteniendo proporción
+        uploadInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            const img = new Image();
+            img.onload = () => {
+              const rect = canvas.getBoundingClientRect();
+              ctx.clearRect(0, 0, rect.width, rect.height);
+
+              const scale = Math.min(
+                (rect.width - 12) / img.width,
+                (rect.height - 8) / img.height
+              );
+              const drawW = img.width * scale;
+              const drawH = img.height * scale;
+              const offsetX = (rect.width - drawW) / 2;
+              const offsetY = (rect.height - drawH) / 2;
+
+              ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+              hasContent = true;
+              hint.classList.add('hidden');
+            };
+            img.src = evt.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        canvas.addEventListener('pointerdown', startDraw);
+        canvas.addEventListener('pointermove', draw);
+        canvas.addEventListener('pointerup', endDraw);
+        canvas.addEventListener('pointercancel', endDraw);
+        clearBtn.addEventListener('click', clear);
+
+        // Inicializar tamaño
+        resizeCanvas(false);
+        window.addEventListener('resize', () => resizeCanvas(true));
+
+        return { clear, resizeCanvas };
+      }
+
+      const padColab = createSignaturePad('canvasColab', 'hintColab', 'clearSigColab', 'uploadSigColab');
+      const padApprover = createSignaturePad('canvasApprover', 'hintApprover', 'clearSigApprover', 'uploadSigApprover');
+
+      // =========================================================================
+      // 6. LIMPIAR FORMULARIO (CON MODAL PERSONALIZADO)
+      // =========================================================================
+      function openResetModal() {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      }
+
+      function closeResetModal() {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      }
+
+      function resetAllFields() {
+        // Limpiar todos los inputs de texto, número y fecha dentro del documento
+        document.querySelectorAll('.letter-sheet input').forEach((input) => {
+          input.value = '';
+        });
+
+        // Eliminar filas dinámicas de "Otros"
+        document.querySelectorAll('.dynamic-other-row').forEach((row) => row.remove());
+
+        // Restaurar valores por defecto
+        currencySelect.value = '$';
+        kmRateInput.value = '0.30';
+        manualColabName = false;
+        manualColabId = false;
+        setTodayDate();
+
+        // Limpiar firmas
+        padColab.clear();
+        padApprover.clear();
+
+        // Actualizar símbolos y totales
+        updateCurrencySymbols();
+        recalculateTotals();
+        closeResetModal();
+      }
+
+      // =========================================================================
+      // 7. REGISTRO DE EVENTOS INICIALES
+      // =========================================================================
+      currencySelect.addEventListener('change', () => {
+        updateCurrencySymbols();
+        recalculateTotals();
+      });
+
+      kmRateInput.addEventListener('input', recalculateTotals);
+      kmInput.addEventListener('input', recalculateTotals);
+
+      document.querySelectorAll('.expense-amount').forEach((input) => {
+        input.addEventListener('input', recalculateTotals);
+      });
+
+      btnAddOther.addEventListener('click', addOtherExpenseRow);
+      btnPrint.addEventListener('click', () => window.print());
+
+      btnResetModal.addEventListener('click', openResetModal);
+      btnCancelReset.addEventListener('click', closeResetModal);
+      btnConfirmReset.addEventListener('click', resetAllFields);
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) closeResetModal();
+      });
+
+      // Inicialización al cargar
+      setTodayDate();
+      updateCurrencySymbols();
+      recalculateTotals();
+    })();
+  </script>
+</body>
+</html>
